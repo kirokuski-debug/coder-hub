@@ -52,6 +52,7 @@
     cursor: pointer;
     border: none;
     background: none;
+    touch-action: manipulation;
   }
 
   button svg, button span {
@@ -66,11 +67,11 @@
     width: 100%;
     position: relative;
     z-index: 1;
-    transition: filter 1.6s ease, transform 1.6s ease, opacity 1.6s ease;
+    transition: filter 1.2s ease, transform 1.2s ease, opacity 1.2s ease;
   }
 
   .app.ban-dimmed {
-    filter: blur(5px) brightness(0.45) saturate(0.65);
+    filter: blur(6px) brightness(0.42) saturate(0.65);
     transform: scale(0.988);
     pointer-events: none;
     user-select: none;
@@ -87,6 +88,8 @@
     padding: 0 12px;
     flex-shrink: 0;
     gap: 8px;
+    position: relative;
+    z-index: 20;
   }
 
   .brand {
@@ -128,15 +131,35 @@
     white-space: nowrap;
   }
 
-  .model-badge {
-    font-size: 11px;
+  .model-trigger-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
     font-family: var(--font-mono);
-    padding: 2px 6px;
-    border-radius: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
     background: rgba(59, 130, 246, 0.14);
     color: #60a5fa;
-    border: 1px solid rgba(59, 130, 246, 0.3);
+    border: 1px solid rgba(59, 130, 246, 0.32);
     white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .model-trigger-header:hover,
+  .model-trigger-header.open {
+    background: rgba(59, 130, 246, 0.24);
+    border-color: rgba(59, 130, 246, 0.55);
+  }
+
+  .model-trigger-header .chevron {
+    font-size: 9px;
+    opacity: 0.85;
+    transition: transform 0.18s;
+  }
+
+  .model-trigger-header.open .chevron {
+    transform: rotate(180deg);
   }
 
   .brand-sub {
@@ -165,6 +188,7 @@
     display: flex;
     align-items: center;
     gap: 5px;
+    white-space: nowrap;
   }
 
   .cooldown-pill.wait {
@@ -179,12 +203,215 @@
     border-radius: 7px;
     font-size: 12px;
     font-weight: 500;
+    white-space: nowrap;
     transition: border-color 0.15s, background 0.15s;
   }
 
   .btn-new:hover {
     border-color: var(--border-hover);
     background: #1e1e24;
+  }
+
+  /* ChatGPT-Style Model Popover Menu */
+  .model-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 490;
+    display: none;
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.28);
+  }
+
+  .model-backdrop.open {
+    display: block;
+    pointer-events: auto;
+  }
+
+  .model-popover {
+    position: fixed;
+    z-index: 500;
+    width: 318px;
+    max-width: calc(100vw - 24px);
+    background: #141418;
+    border: 1px solid #2e2e38;
+    border-radius: 14px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.03);
+    padding: 8px;
+    display: none;
+    pointer-events: none;
+    animation: popFadeIn 0.14s ease-out;
+  }
+
+  .model-popover.open {
+    display: block;
+    pointer-events: auto;
+  }
+
+  @keyframes popFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .model-popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 6px;
+  }
+
+  .model-popover-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .btn-probe-models {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.32);
+    color: #60a5fa;
+    transition: background 0.15s;
+  }
+
+  .btn-probe-models:hover {
+    background: rgba(59, 130, 246, 0.24);
+  }
+
+  .model-popover-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .model-item {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    transition: background 0.14s, border-color 0.14s;
+  }
+
+  .model-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .model-item.selected {
+    background: rgba(59, 130, 246, 0.12);
+    border-color: rgba(59, 130, 246, 0.34);
+  }
+
+  .model-item-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .model-item-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+    flex-wrap: wrap;
+  }
+
+  .model-item-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .model-item-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .model-item-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.35;
+    margin-bottom: 4px;
+  }
+
+  .model-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+  }
+
+  .model-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #6b7280;
+  }
+
+  .model-status-pill.checking {
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.12);
+  }
+
+  .model-status-pill.checking .model-status-dot {
+    background: var(--accent);
+  }
+
+  .model-status-pill.ok {
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.14);
+  }
+
+  .model-status-pill.ok .model-status-dot {
+    background: var(--green);
+  }
+
+  .model-status-pill.err {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+  }
+
+  .model-status-pill.err .model-status-dot {
+    background: var(--red);
+  }
+
+  .model-item-check {
+    font-size: 14px;
+    font-weight: 700;
+    color: #60a5fa;
+    opacity: 0;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  .model-item.selected .model-item-check {
+    opacity: 1;
   }
 
   /* Top Chat Tabs Bar */
@@ -238,6 +465,7 @@
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
+    touch-action: manipulation;
     transition: border-color 0.15s, background 0.15s, color 0.15s;
   }
 
@@ -257,16 +485,17 @@
     max-width: 145px;
     overflow: hidden;
     text-overflow: ellipsis;
+    pointer-events: none;
   }
 
   .chat-tab-close {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     border-radius: 4px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
     pointer-events: auto;
   }
@@ -411,18 +640,25 @@
     width: 100%;
   }
 
+  .msg-plain-text {
+    color: #e4e4ec;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
   .msg.generating {
     align-self: flex-start;
     background: var(--panel);
-    border: 1px solid rgba(59, 130, 246, 0.45);
+    border: 1px solid rgba(59, 130, 246, 0.42);
     border-bottom-left-radius: 3px;
     display: flex;
     align-items: center;
     gap: 10px;
     color: #93c5fd;
     font-family: var(--font-mono);
-    font-size: 12.5px;
-    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.1);
+    font-size: 12px;
+    width: 100%;
   }
 
   @keyframes spinPulse {
@@ -431,12 +667,12 @@
   }
 
   .gen-spinner {
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
     border: 2px solid rgba(96, 165, 250, 0.25);
     border-top-color: #60a5fa;
     border-radius: 50%;
-    animation: spinPulse 0.8s linear infinite;
+    animation: spinPulse 0.75s linear infinite;
     flex-shrink: 0;
   }
 
@@ -484,6 +720,10 @@
     font-weight: 500;
   }
 
+  .btn-small:hover {
+    border-color: var(--border-hover);
+  }
+
   .btn-small.primary {
     background: var(--text);
     color: var(--bg);
@@ -497,7 +737,7 @@
     padding: 8px 12px 10px;
     flex-shrink: 0;
     position: relative;
-    z-index: 5;
+    z-index: 15;
   }
 
   .presets-row {
@@ -527,51 +767,6 @@
     border-color: var(--border-hover);
   }
 
-  .model-bar {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .model-bar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .model-pill {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
-    border-radius: 7px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    font-size: 11.5px;
-    color: var(--muted);
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: all 0.15s;
-  }
-
-  .model-pill .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #52525b;
-  }
-
-  .model-pill.active {
-    background: var(--panel-2);
-    border-color: #3f3f4a;
-    color: var(--text);
-    font-weight: 500;
-  }
-
-  .model-pill.active .dot {
-    background: var(--accent);
-  }
-
   .input-box {
     display: flex;
     align-items: flex-end;
@@ -586,6 +781,34 @@
     border-color: #3f3f4c;
   }
 
+  .composer-model-btn {
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 7px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #a1a1b5;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .composer-model-btn:hover {
+    border-color: var(--border-hover);
+    color: var(--text);
+  }
+
+  .composer-model-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
   .prompt-input {
     flex: 1;
     background: transparent;
@@ -595,7 +818,7 @@
     max-height: 110px;
     font-size: 13.5px;
     line-height: 1.4;
-    padding: 2px 4px;
+    padding: 3px 2px;
   }
 
   .btn-send {
@@ -612,7 +835,7 @@
     justify-content: center;
     flex-shrink: 0;
     position: relative;
-    z-index: 10;
+    z-index: 16;
   }
 
   .btn-send:hover:not(:disabled) {
@@ -633,7 +856,7 @@
     margin-top: 5px;
   }
 
-  /* Right Pane (Preview / Code / Settings) */
+  /* Right Pane (Preview / Code / API) */
   .right-header {
     height: 44px;
     border-bottom: 1px solid var(--border);
@@ -734,7 +957,7 @@
     top: 12px;
     right: 12px;
     z-index: 950;
-    background: rgba(17, 17, 20, 0.9);
+    background: rgba(17, 17, 20, 0.92);
     border: 1px solid var(--border);
     padding: 6px 12px;
     border-radius: 8px;
@@ -769,6 +992,7 @@
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 12px;
+    pointer-events: none;
   }
 
   .empty-stage h3 {
@@ -862,8 +1086,6 @@
     border-radius: 7px;
     padding: 8px 10px;
     display: none;
-    max-height: 220px;
-    overflow-y: auto;
   }
 
   /* Mobile Bottom Nav */
@@ -873,6 +1095,8 @@
     border-top: 1px solid var(--border);
     display: flex;
     flex-shrink: 0;
+    position: relative;
+    z-index: 20;
   }
 
   .mnav-btn {
@@ -911,7 +1135,7 @@
     display: none;
     opacity: 0;
     background: radial-gradient(circle at center, rgba(10, 10, 12, 0.15) 38%, rgba(69, 10, 10, 0.62) 78%, rgba(5, 5, 7, 0.94) 100%);
-    transition: opacity 1.4s ease;
+    transition: opacity 1.1s ease;
   }
 
   .ban-vignette.active {
@@ -930,7 +1154,7 @@
     padding: 20px;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.9s ease;
+    transition: opacity 0.65s ease;
   }
 
   .ban-overlay.active {
@@ -949,14 +1173,14 @@
     max-width: 410px;
     background: rgba(17, 17, 20, 0.96);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(239, 68, 68, 0.5);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.52);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), 0 0 35px rgba(239, 68, 68, 0.18);
     border-radius: 14px;
     padding: 22px;
     text-align: center;
     transform: translateY(14px) scale(0.96);
     opacity: 0;
-    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease;
+    transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease;
   }
 
   .ban-overlay.active .ban-box {
@@ -1022,7 +1246,7 @@
   .ban-form {
     display: flex;
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .ban-err {
@@ -1042,7 +1266,10 @@
       <div class="brand-info">
         <div class="brand-title-row">
           <span class="brand-title">Coder Hub</span>
-          <span class="model-badge" id="headerModelBadge">Gemini 3.5 Flash Lite</span>
+          <button type="button" class="model-trigger-header" id="headerModelBtn" data-action="toggle-model-menu" title="Выбрать модель">
+            <span id="headerModelBadge">Gemini 2.5 Flash</span>
+            <span class="chevron">▼</span>
+          </button>
         </div>
         <div class="brand-sub" id="headerSub">Google AI Studio • Готов к работе</div>
       </div>
@@ -1052,6 +1279,16 @@
       <button type="button" class="btn-new" data-action="new-project">+ Новый чат</button>
     </div>
   </header>
+
+  <!-- ChatGPT-Style Model Selector Popover -->
+  <div class="model-backdrop" id="modelBackdrop" data-action="close-model-menu"></div>
+  <div class="model-popover" id="modelPopover" role="dialog" aria-label="Выбор модели">
+    <div class="model-popover-head">
+      <span class="model-popover-title">Модели для кода</span>
+      <button type="button" class="btn-probe-models" data-action="probe-models">↻ Проверить модели</button>
+    </div>
+    <div class="model-popover-list" id="modelPopoverList"></div>
+  </div>
 
   <!-- Top Persistent Chat Tabs Bar -->
   <div class="chat-tabs-bar" id="chatTabsBar">
@@ -1070,7 +1307,7 @@
             <strong>Coder Hub</strong>
             <span class="welcome-tag">Pro AI IDE</span>
           </div>
-          <p>Опишите игру, симулятор или веб-приложение. Все чаты автоматически сохраняются и привязываются к вашему Telegram ID.</p>
+          <p>Опишите HTML5-игру, симулятор или веб-приложение. Выбирайте модель через меню сверху или в строке ввода — все чаты автоматически сохраняются.</p>
           <div class="welcome-foot">
             <span>Новый диалог: нажмите + Новый чат сверху</span>
             <button type="button" class="link-btn" data-action="open-tab" data-tab="api">Тест API</button>
@@ -1087,19 +1324,12 @@
           <button type="button" class="preset-chip" data-action="preset" data-preset="rally">Ретро-гонки вид сверху</button>
         </div>
 
-        <div class="model-bar" id="modelBar">
-          <button type="button" class="model-pill active" data-action="select-model" data-model="gemini-3.5-flash-lite">
-            <span class="dot"></span>Gemini 3.5 Flash Lite
-          </button>
-          <button type="button" class="model-pill" data-action="select-model" data-model="gemini-3.8-flash">
-            <span class="dot"></span>Gemini 3.8 Flash
-          </button>
-          <button type="button" class="model-pill" data-action="select-model" data-model="gemini-4-neon">
-            <span class="dot"></span>Gemini 4 Neon
-          </button>
-        </div>
-
         <div class="input-box">
+          <button type="button" class="composer-model-btn" id="composerModelBtn" data-action="toggle-model-menu" title="Сменить модель">
+            <span class="composer-model-dot"></span>
+            <span id="composerModelLabel">2.5 Flash</span>
+            <span>▾</span>
+          </button>
           <textarea id="promptInput" class="prompt-input" rows="1" maxlength="3000" placeholder="Опиши игру, приложение или правку..."></textarea>
           <button type="button" id="sendBtn" class="btn-send" data-action="send">↑</button>
         </div>
@@ -1138,7 +1368,7 @@
           <iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock"></iframe>
           <div class="empty-stage" id="emptyStage">
             <h3>Coder Hub — Холст готов</h3>
-            <p>Выберите модель внизу (Gemini 3.5 Flash Lite, 3.8 Flash или 4 Neon) и опишите игру или приложение.</p>
+            <p>Нажмите на название модели в меню и опишите HTML5-игру или веб-приложение.</p>
           </div>
         </div>
       </div>
@@ -1160,26 +1390,22 @@
         <div class="settings-scroll">
           <div class="card">
             <h4>Канал генерации: Google AI Studio</h4>
-            <p>Поддерживаются актуальные модели: <code>gemini-3.5-flash-lite</code>, <code>gemini-3.8-flash</code> и <code>gemini-4-neon</code>. Если встроенный ключ исчерпал лимит, вставьте свой ключ из Google AI Studio (<code>AIza...</code>).</p>
+            <p>Если встроенный ключ исчерпал квоту, вставьте свой бесплатный API-ключ из Google AI Studio (<code>AIza...</code>).</p>
             <div class="field-row">
               <input type="password" id="customGeminiKey" class="text-field" placeholder="Свой ключ Gemini (AIza...)">
               <button type="button" class="btn-small" data-action="save-key">Сохранить</button>
             </div>
             <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn-small primary" data-action="test-api">Проверить соединение API</button>
-              <button type="button" class="btn-small" data-action="list-models">Загрузить доступные модели</button>
+              <button type="button" class="btn-small" data-action="list-models">Проверить 3 модели</button>
             </div>
             <div class="diag-out" id="diagOut"></div>
           </div>
 
           <div class="card">
-            <h4>Авто-бан 18+ и ключ разблокировки</h4>
-            <p>При попытке отправить NSFW / 18+ запрос пользователь автоматически блокируется. Для разбана требуется мастер-ключ или параметр бота <code>?unban=КЛЮЧ</code>.</p>
-            <div class="field-row">
-              <input type="text" id="unbanKeyInput" class="text-field" placeholder="Мастер-ключ разбана (по умолчанию UNBAN2026)">
-              <button type="button" class="btn-small" data-action="save-unban-key">Обновить ключ</button>
-            </div>
-            <div style="margin-top:10px;">
+            <h4>Модерация 18+ и защита</h4>
+            <p>При попытке отправить NSFW / 18+ запрос пользователь автоматически блокируется на 72 часа с последующим удалением данных.</p>
+            <div>
               <button type="button" class="btn-small" data-action="test-ban">Предпросмотр экрана бана</button>
             </div>
           </div>
@@ -1212,7 +1438,7 @@
     </div>
     <div class="ban-uid" id="banUidText">ID пользователя: Гость</div>
     <div class="ban-form">
-      <input type="password" id="unlockCodeInput" class="text-field" placeholder="Введите ключ разбана...">
+      <input type="password" id="unlockCodeInput" class="text-field" placeholder="Введите ключ доступа...">
       <button type="button" class="btn-small primary" data-action="unlock-ban">Разбанить</button>
     </div>
     <div class="ban-err" id="banErrText"></div>
@@ -1223,23 +1449,62 @@
 (function() {
   "use strict";
 
-  // Active Google AI Studio Models (2026) — deprecated 2.5 models completely removed
-  var ALLOWED_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-neon"];
-  var FALLBACK_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-neon"];
-  var DEFAULT_MODEL = "gemini-3.5-flash-lite";
-  var REQUEST_TIMEOUT_MS = 55000;
+  // =========================================================================
+  // 1. VERIFIED WORKING MODELS CATALOG (STRICTLY ONLY THESE 3)
+  // =========================================================================
+  var VERIFIED_MODELS = [
+    {
+      id: "gemini-2.5-flash",
+      name: "Gemini 2.5 Flash",
+      shortName: "2.5 Flash",
+      tag: "RELIABLE",
+      desc: "Надёжная быстрая модель для однофайловых HTML5-игр и приложений"
+    },
+    {
+      id: "gemini-3.1-flash-lite",
+      name: "Gemini 3.1 Flash Lite",
+      shortName: "3.1 Lite",
+      tag: "LITE",
+      desc: "Компактная модель для быстрых правок и прототипов"
+    },
+    {
+      id: "gemini-3.5-flash-lite",
+      name: "Gemini 3.5 Flash Lite",
+      shortName: "3.5 Lite",
+      tag: "FAST",
+      desc: "Минимальная задержка и высокий лимит запросов"
+    }
+  ];
 
-  var MODEL_LABELS = {
-    "gemini-3.5-flash-lite": "Gemini 3.5 Flash Lite",
-    "gemini-3.8-flash": "Gemini 3.8 Flash",
-    "gemini-4-neon": "Gemini 4 Neon"
-  };
+  var DEFAULT_MODEL = "gemini-2.5-flash";
+  var REQUEST_TIMEOUT_MS = 65000;
+  var PING_TIMEOUT_MS = 9000;
 
-  function getModelLabel(modelId) {
-    return MODEL_LABELS[modelId] || modelId;
+  function findModelMeta(modelId) {
+    for (var i = 0; i < VERIFIED_MODELS.length; i++) {
+      if (VERIFIED_MODELS[i].id === modelId) return VERIFIED_MODELS[i];
+    }
+    return VERIFIED_MODELS[0];
   }
 
-  // 1. Safe Telegram WebApp Initialization
+  function isAllowedModelId(modelId) {
+    for (var i = 0; i < VERIFIED_MODELS.length; i++) {
+      if (VERIFIED_MODELS[i].id === modelId) return true;
+    }
+    return false;
+  }
+
+  function getModelLabel(modelId) {
+    return findModelMeta(modelId).name;
+  }
+
+  function getModelShortLabel(modelId) {
+    return findModelMeta(modelId).shortName;
+  }
+
+  // =========================================================================
+  // 2. SAFE TELEGRAM WEBAPP INITIALIZATION
+  // =========================================================================
   var tg = null;
   try {
     if (window.Telegram && window.Telegram.WebApp) {
@@ -1259,9 +1524,13 @@
     } catch (e) {}
   }
 
-  // 2. Obfuscated KeyVault (shift -3)
+  // =========================================================================
+  // 3. OBFUSCATED IMMUTABLE KEYVAULT (SHIFT -3)
+  // =========================================================================
   var KeyVault = (function() {
     var _g = [68,84,49,68,101,59,85,81,57,76,57,86,111,106,90,124,88,76,98,77,85,98,69,58,73,117,114,100,113,87,115,112,83,75,80,88,79,109,81,55,81,118,104,93,121,79,86,79,58,114,60,72,84];
+    var _u = [88,81,69,68,81,53,51,53,57];
+
     function decode(arr) {
       var out = "";
       for (var i = 0; i < arr.length; i++) {
@@ -1269,32 +1538,43 @@
       }
       return out;
     }
-    return {
+
+    return Object.freeze({
       getGeminiKey: function() {
         var custom = "";
         try { custom = localStorage.getItem("ch_custom_gemini") || ""; } catch (e) {}
         if (custom.trim().length > 10) return custom.trim();
         return decode(_g);
       },
+      verifyUnbanKey: function(candidate) {
+        var clean = String(candidate || "").trim();
+        if (!clean) return false;
+        return clean === decode(_u);
+      },
       mask: function(str) {
         var s = String(str || "");
         var k = decode(_g);
+        var u = decode(_u);
         if (k) s = s.split(k).join("[HIDDEN_KEY]");
+        if (u) s = s.split(u).join("[HIDDEN_UNBAN]");
         return s.replace(/AIza[A-Za-z0-9_\-]{10,}/g, "[HIDDEN_KEY]").replace(/AQ\.[A-Za-z0-9_\-]{10,}/g, "[HIDDEN_KEY]");
       }
-    };
+    });
   })();
 
-  // 3. System Prompt & Presets
+  // =========================================================================
+  // 4. STRICT HTML5-ONLY SYSTEM PROMPT & GAME PRESETS
+  // =========================================================================
   var SYSTEM_PROMPT = [
-    "Система активирована. Ты — Senior Fullstack / HTML5 Game Developer в студии Coder Hub.",
-    "Твоя задача — создавать полноценные, рабочие однофайловые HTML5-приложения, игры и прототипы.",
-    "Правила работы:",
-    "1. Выводи ответ строго в следующем формате: сначала блок [CHANGES] со списком из 2-5 конкретных пунктов на русском языке (что именно создано или исправлено), затем закрывающий тег [/CHANGES], и сразу полный код от <!DOCTYPE html> до <" + "/html>.",
-    "2. Никаких вступлений до [CHANGES] и никаких пояснений после <" + "/html>. Не используй заглушки, TODO и комментарии вроде 'остальной код без изменений'.",
-    "3. Строго подбирай визуальный стиль, цвета и атмосферу под запрос пользователя (пастельные тона для сказочных миров, дневной свет для зацепинга на электричке и т.д.). Никогда не навязывай тёмный киберпанк или неон, если пользователь об этом не просил.",
-    "4. Если передан текущий HTML-код проекта, обязательно внеси в него запрошенные изменения, сохранив работающие механики. Никогда не возвращай идентичный код без изменений.",
-    "5. Для игр делай настоящую физику, коллизии, анимации, частицы, процедурный звук через Web Audio API и удобное сенсорное управление для мобильных экранов."
+    "Ты — Senior Fullstack и HTML5 Game Developer в студии Coder Hub.",
+    "Твоя специализация — СТРОГО создание законченных запускаемых однофайловых HTML5-игр, симуляторов и интерактивных веб-прототипов.",
+    "ЖЁСТКИЕ ОГРАНИЧЕНИЯ:",
+    "1. Никогда не отвечай на общие знания, справочные, бытовые, кулинарные или любые посторонние вопросы не про создание HTML5-игр и веб-приложений. Если запрос не касается создания или правки HTML5-игры, сайта или интерактивного веб-прототипа, откажись одной фразой: «Я создаю только запускаемые HTML5-игры, приложения и интерактивные веб-прототипы — опишите нужный проект.»",
+    "2. При запросе на создание или правку HTML5-игры/прототипа выводи ответ строго в формате: сначала блок [CHANGES] со списком из 2-5 конкретных пунктов на русском языке, затем [/CHANGES], и сразу полный самодостаточный HTML5-код от <!DOCTYPE html> до <" + "/html>.",
+    "3. Никаких вступлений до [CHANGES], никаких обёрток ```html и никаких пояснений после <" + "/html>. Никаких заглушек, TODO и пропусков.",
+    "4. Подбирай цветовую гамму, освещение и визуальный стиль строго под запрос пользователя.",
+    "5. Если передан текущий HTML-код проекта, внеси в него запрошенные изменения, сохранив работающие системы.",
+    "6. Для игр делай настоящую физику, коллизии, анимации, частицы, процедурный звук через Web Audio API и удобное сенсорное управление для мобильных устройств."
   ].join("\n");
 
   var PRESETS = {
@@ -1304,7 +1584,9 @@
     rally: "Создай ретро-гонки с видом сверху в стиле дневного ралли: асфальтовая трасса с песчаными обочинами, дым из-под колёс, управляемый дрифт, соперники с ИИ, таймер круга, удобные тач-кнопки газ/тормоз/поворот и процедурный звук двигателя."
   };
 
-  // 4. Dual Telegram ID Resolution
+  // =========================================================================
+  // 5. TELEGRAM IDENTITY & PERSISTENT MULTI-CHAT STORAGE
+  // =========================================================================
   function extractUserFromRawData(rawInitData) {
     if (!rawInitData) return null;
     try {
@@ -1320,7 +1602,6 @@
 
   function resolveTelegramIdentity() {
     var userObj = null;
-
     try {
       if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
         userObj = tg.initDataUnsafe.user;
@@ -1329,9 +1610,7 @@
 
     if (!userObj) {
       try {
-        if (tg && tg.initData) {
-          userObj = extractUserFromRawData(tg.initData);
-        }
+        if (tg && tg.initData) userObj = extractUserFromRawData(tg.initData);
       } catch (e) {}
     }
 
@@ -1385,26 +1664,37 @@
 
   var state = {
     model: DEFAULT_MODEL,
+    models: VERIFIED_MODELS.slice(),
+    modelHealth: {},
     chats: [],
     activeChatId: "",
     currentHtml: "",
     history: [],
     isBusy: false,
-    lastRequestTime: 0,
-    unbanKey: "UNBAN2026"
+    lastRequestTime: 0
   };
+
+  for (var mi = 0; mi < state.models.length; mi++) {
+    state.modelHealth[state.models[mi].id] = { status: "idle", text: "Не проверялась" };
+  }
 
   try {
     var savedModel = localStorage.getItem("ch_model");
-    if (ALLOWED_MODELS.indexOf(savedModel) !== -1) state.model = savedModel;
+    if (savedModel && isAllowedModelId(savedModel)) {
+      state.model = savedModel;
+    }
     var savedLast = parseInt(localStorage.getItem("ch_last_req") || "0", 10);
     if (!isNaN(savedLast) && savedLast <= Date.now()) state.lastRequestTime = savedLast;
-    var savedUnban = localStorage.getItem("ch_unban_key");
-    if (savedUnban && savedUnban.trim()) state.unbanKey = savedUnban.trim();
+    var savedKey = localStorage.getItem("ch_custom_gemini");
+    if (savedKey) {
+      var keyInp = document.getElementById("customGeminiKey");
+      if (keyInp) keyInp.value = savedKey;
+    }
   } catch (e) {}
 
   function createChatObject(title, modelId) {
     var now = Date.now();
+    var chosenModel = isAllowedModelId(modelId) ? modelId : (state.model || DEFAULT_MODEL);
     return {
       id: "chat_" + now + "_" + Math.floor(Math.random() * 10000),
       title: title || "Новый чат",
@@ -1413,7 +1703,7 @@
       messages: [],
       currentHtml: "",
       history: [],
-      model: ALLOWED_MODELS.indexOf(modelId) !== -1 ? modelId : (state.model || DEFAULT_MODEL)
+      model: chosenModel
     };
   }
 
@@ -1446,9 +1736,7 @@
           });
         }
         var metaStr = JSON.stringify(compactMeta);
-        if (metaStr.length <= 4000) {
-          tg.CloudStorage.setItem(CLOUD_META_KEY, metaStr);
-        }
+        if (metaStr.length <= 4000) tg.CloudStorage.setItem(CLOUD_META_KEY, metaStr);
         var active = getActiveChat();
         if (active) {
           var actSnap = JSON.stringify({
@@ -1458,9 +1746,7 @@
             messages: (active.messages || []).slice(-8),
             history: (active.history || []).slice(-4)
           });
-          if (actSnap.length <= 4000) {
-            tg.CloudStorage.setItem(CLOUD_ACTIVE_KEY, actSnap);
-          }
+          if (actSnap.length <= 4000) tg.CloudStorage.setItem(CLOUD_ACTIVE_KEY, actSnap);
         }
       }
     } catch (e) {}
@@ -1505,6 +1791,8 @@
       appendUserBubble(msgObj.text || "");
     } else if (msgObj.type === "err") {
       appendErrorBubble(msgObj.text || "");
+    } else if (msgObj.type === "ai_text") {
+      appendAiTextBubble(msgObj.modelLabel || "Gemini", msgObj.elapsedSec || "0.0", msgObj.text || "");
     } else if (msgObj.type === "ai") {
       appendAiBubble(
         msgObj.modelLabel || "Gemini",
@@ -1523,9 +1811,7 @@
         break;
       }
     }
-    if (!target && state.chats.length > 0) {
-      target = state.chats[0];
-    }
+    if (!target && state.chats.length > 0) target = state.chats[0];
     if (!target) {
       target = createChatObject("Новый чат", state.model);
       state.chats.unshift(target);
@@ -1534,11 +1820,7 @@
     state.activeChatId = target.id;
     state.currentHtml = target.currentHtml || "";
     state.history = Array.isArray(target.history) ? target.history.slice() : [];
-    if (ALLOWED_MODELS.indexOf(target.model) !== -1) {
-      state.model = target.model;
-    } else {
-      state.model = DEFAULT_MODEL;
-    }
+    state.model = isAllowedModelId(target.model) ? target.model : DEFAULT_MODEL;
 
     updateModelUI();
     renderChatTabs();
@@ -1655,7 +1937,214 @@
     } catch (e) {}
   }
 
-  // 5. NSFW / 18+ Moderation & 3-Day Ban System
+  // =========================================================================
+  // 6. MODEL POPOVER UI & LIVE PING HEALTH CHECK
+  // =========================================================================
+  var isProbingModels = false;
+
+  function setDiagMessage(msg) {
+    var out = document.getElementById("diagOut");
+    if (!out) return;
+    out.style.display = "block";
+    out.textContent = KeyVault.mask(msg);
+  }
+
+  function renderModelPopoverList() {
+    var list = document.getElementById("modelPopoverList");
+    if (!list) return;
+    list.innerHTML = "";
+
+    for (var i = 0; i < state.models.length; i++) {
+      var m = state.models[i];
+      var isSelected = m.id === state.model;
+      var health = state.modelHealth[m.id] || { status: "idle", text: "Не проверялась" };
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "model-item" + (isSelected ? " selected" : "");
+      btn.setAttribute("data-action", "select-model");
+      btn.setAttribute("data-model", m.id);
+
+      var info = document.createElement("div");
+      info.className = "model-item-info";
+
+      var top = document.createElement("div");
+      top.className = "model-item-top";
+
+      var nameEl = document.createElement("span");
+      nameEl.className = "model-item-name";
+      nameEl.textContent = m.name;
+      top.appendChild(nameEl);
+
+      var tagEl = document.createElement("span");
+      tagEl.className = "model-item-tag";
+      tagEl.textContent = m.tag;
+      top.appendChild(tagEl);
+
+      info.appendChild(top);
+
+      var descEl = document.createElement("div");
+      descEl.className = "model-item-desc";
+      descEl.textContent = m.desc;
+      info.appendChild(descEl);
+
+      var pill = document.createElement("div");
+      pill.className = "model-status-pill" + (health.status !== "idle" ? " " + health.status : "");
+      var dot = document.createElement("span");
+      dot.className = "model-status-dot";
+      pill.appendChild(dot);
+
+      var stText = document.createElement("span");
+      stText.textContent = health.text;
+      pill.appendChild(stText);
+      info.appendChild(pill);
+
+      btn.appendChild(info);
+
+      var check = document.createElement("div");
+      check.className = "model-item-check";
+      check.textContent = "✓";
+      btn.appendChild(check);
+
+      list.appendChild(btn);
+    }
+  }
+
+  function updateModelUI() {
+    var hBadge = document.getElementById("headerModelBadge");
+    var cLabel = document.getElementById("composerModelLabel");
+    if (hBadge) hBadge.textContent = getModelLabel(state.model);
+    if (cLabel) cLabel.textContent = getModelShortLabel(state.model);
+    renderModelPopoverList();
+  }
+
+  function openModelMenu(anchorBtn) {
+    var pop = document.getElementById("modelPopover");
+    var back = document.getElementById("modelBackdrop");
+    var hBtn = document.getElementById("headerModelBtn");
+    if (!pop || !back) return;
+
+    renderModelPopoverList();
+    back.classList.add("open");
+    pop.classList.add("open");
+    if (hBtn) hBtn.classList.add("open");
+
+    if (anchorBtn && typeof anchorBtn.getBoundingClientRect === "function") {
+      var rect = anchorBtn.getBoundingClientRect();
+      var popH = pop.offsetHeight || 290;
+      var popW = pop.offsetWidth || 318;
+      var leftPos = Math.max(12, Math.min(rect.left, window.innerWidth - popW - 12));
+      pop.style.left = leftPos + "px";
+
+      if (rect.top > window.innerHeight * 0.55) {
+        pop.style.top = Math.max(12, rect.top - popH - 8) + "px";
+      } else {
+        pop.style.top = Math.min(window.innerHeight - popH - 12, rect.bottom + 8) + "px";
+      }
+    }
+  }
+
+  function closeModelMenu() {
+    var pop = document.getElementById("modelPopover");
+    var back = document.getElementById("modelBackdrop");
+    var hBtn = document.getElementById("headerModelBtn");
+    if (pop) pop.classList.remove("open");
+    if (back) back.classList.remove("open");
+    if (hBtn) hBtn.classList.remove("open");
+  }
+
+  function toggleModelMenu(anchorBtn) {
+    var pop = document.getElementById("modelPopover");
+    if (pop && pop.classList.contains("open")) {
+      closeModelMenu();
+    } else {
+      openModelMenu(anchorBtn);
+    }
+  }
+
+  async function pingSingleModel(modelId) {
+    state.modelHealth[modelId] = { status: "checking", text: "Проверка..." };
+    renderModelPopoverList();
+
+    var t0 = Date.now();
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = controller ? setTimeout(function() { controller.abort(); }, PING_TIMEOUT_MS) : null;
+
+    try {
+      var resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelId) + ":generateContent", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": KeyVault.getGeminiKey()
+        },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: "OK" }] }],
+          generationConfig: { maxOutputTokens: 4 }
+        }),
+        signal: controller ? controller.signal : undefined
+      });
+      if (timer) clearTimeout(timer);
+      var ms = Date.now() - t0;
+
+      if (resp.ok) {
+        state.modelHealth[modelId] = { status: "ok", text: "Работает • " + ms + "мс" };
+        return true;
+      } else {
+        var errJson = await resp.json().catch(function() { return {}; });
+        var reason = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : ("HTTP " + resp.status);
+        state.modelHealth[modelId] = { status: "err", text: "Ошибка " + resp.status + " (" + reason.slice(0, 26) + ")" };
+        return false;
+      }
+    } catch (e) {
+      if (timer) clearTimeout(timer);
+      state.modelHealth[modelId] = { status: "err", text: "Таймаут / сеть" };
+      return false;
+    } finally {
+      renderModelPopoverList();
+    }
+  }
+
+  async function probeVerifiedModels(showInDiag) {
+    if (isProbingModels) return;
+    isProbingModels = true;
+    if (showInDiag) setDiagMessage("Проверяю 3 рабочие модели...");
+
+    var reportLines = [];
+    var firstWorkingId = null;
+
+    try {
+      for (var i = 0; i < state.models.length; i++) {
+        var mObj = state.models[i];
+        var ok = await pingSingleModel(mObj.id);
+        var st = state.modelHealth[mObj.id];
+        reportLines.push("• " + mObj.name + " (" + mObj.id + "): " + (st ? st.text : "—"));
+        if (ok && !firstWorkingId) {
+          firstWorkingId = mObj.id;
+        }
+      }
+
+      if (firstWorkingId && state.modelHealth[state.model] && state.modelHealth[state.model].status === "err") {
+        state.model = firstWorkingId;
+        try { localStorage.setItem("ch_model", firstWorkingId); } catch (ex) {}
+        var activeChat = getActiveChat();
+        if (activeChat) {
+          activeChat.model = firstWorkingId;
+          saveChatsToStorage();
+        }
+        updateModelUI();
+      }
+
+      if (showInDiag) {
+        setDiagMessage("Результат проверки 3 моделей:\n" + reportLines.join("\n"));
+      }
+    } finally {
+      isProbingModels = false;
+    }
+  }
+
+  // =========================================================================
+  // 7. NSFW / 18+ MODERATION & 72-HOUR BAN SYSTEM (IMMUTABLE UNBAN KEY)
+  // =========================================================================
   var BAN_PATTERNS = [
     /альтух/i, /сиськ/i, /титьк/i, /груд[ьи]/i, /соск/i, /конча[тлй]/i, /оргазм/i,
     /порн/i, /хента/i, /hentai/i, /nsfw/i, /эротик/i, /секс/i, /трах/i, /минет/i,
@@ -1778,9 +2267,13 @@
     if (!overlay || !vignette || !appRoot) return;
 
     if (isBanned) {
-      document.getElementById("banUidText").textContent = tgIdentity.label;
-      document.getElementById("banErrText").textContent = "";
-      document.getElementById("unlockCodeInput").value = "";
+      closeModelMenu();
+      var uidEl = document.getElementById("banUidText");
+      var errEl = document.getElementById("banErrText");
+      var codeInp = document.getElementById("unlockCodeInput");
+      if (uidEl) uidEl.textContent = tgIdentity.label;
+      if (errEl) errEl.textContent = "";
+      if (codeInp) codeInp.value = "";
       updateBanCountdown();
       if (!banCountdownInterval) {
         banCountdownInterval = setInterval(updateBanCountdown, 1000);
@@ -1798,15 +2291,11 @@
         vignette.classList.add("active");
         appRoot.classList.add("ban-dimmed");
         haptic("error");
-
-        banPulseTimer = setTimeout(function() {
-          haptic("light");
-        }, 700);
-
+        banPulseTimer = setTimeout(function() { haptic("light"); }, 500);
         banRevealTimer = setTimeout(function() {
           haptic("error");
           overlay.classList.add("active");
-        }, 1250);
+        }, 900);
       }
     } else {
       if (banCountdownInterval) {
@@ -1831,7 +2320,7 @@
 
     if (startParam) {
       var cleanParam = startParam.replace(/^unban_/i, "").trim();
-      if (cleanParam === state.unbanKey) {
+      if (KeyVault.verifyUnbanKey(cleanParam)) {
         setBanned(false, true);
         return;
       }
@@ -1852,19 +2341,9 @@
     } catch (e) {}
   }
 
-  // 6. UI Helpers
-  function updateModelUI() {
-    var label = getModelLabel(state.model);
-    var badge = document.getElementById("headerModelBadge");
-    if (badge) badge.textContent = label;
-    var pills = document.querySelectorAll(".model-pill");
-    for (var i = 0; i < pills.length; i++) {
-      var m = pills[i].getAttribute("data-model");
-      if (m === state.model) pills[i].classList.add("active");
-      else pills[i].classList.remove("active");
-    }
-  }
-
+  // =========================================================================
+  // 8. CHAT BUBBLES, LIVE GENERATION INDICATOR & WORKSPACE HELPERS
+  // =========================================================================
   function updateCooldownUI() {
     var now = Date.now();
     var diff = 5000 - (now - state.lastRequestTime);
@@ -1896,13 +2375,34 @@
 
   setInterval(updateCooldownUI, 250);
 
-  // In-chat "Генерация..." bubble management
   var activeGenTimer = null;
+  var genStartTime = 0;
+  var genCurrentLabel = "";
+  var genReceivedBytes = 0;
+
+  function refreshGeneratingBubbleText() {
+    var el = document.getElementById("generatingBubbleText");
+    if (!el) return;
+    var elapsedSecNum = Math.max(0.1, (Date.now() - genStartTime) / 1000);
+    var sec = Math.floor(elapsedSecNum);
+    if (genReceivedBytes > 0) {
+      var kbNum = genReceivedBytes / 1024;
+      var kbps = (kbNum / elapsedSecNum).toFixed(1);
+      el.textContent = "Генерация... • " + genCurrentLabel + " • " + kbNum.toFixed(1) + " кБ • " + kbps + " КБ/с • " + sec + "с";
+    } else {
+      el.textContent = "Генерация... • " + genCurrentLabel + " • " + sec + "с";
+    }
+  }
 
   function showGeneratingBubble(modelLabel) {
     removeGeneratingBubble();
     var list = document.getElementById("chatList");
     if (!list) return;
+
+    genStartTime = Date.now();
+    genCurrentLabel = modelLabel;
+    genReceivedBytes = 0;
+
     var div = document.createElement("div");
     div.className = "msg generating";
     div.id = "generatingBubble";
@@ -1913,25 +2413,19 @@
 
     var textSpan = document.createElement("span");
     textSpan.id = "generatingBubbleText";
-    textSpan.textContent = "Генерация... (" + modelLabel + ", 0с)";
+    textSpan.textContent = "Генерация... • " + modelLabel + " • 0с";
     div.appendChild(textSpan);
 
     list.appendChild(div);
     list.scrollTop = list.scrollHeight;
 
-    var t0 = Date.now();
-    activeGenTimer = setInterval(function() {
-      var el = document.getElementById("generatingBubbleText");
-      if (el) {
-        var sec = Math.floor((Date.now() - t0) / 1000);
-        el.textContent = "Генерация... (" + modelLabel + ", " + sec + "с)";
-      }
-    }, 500);
+    activeGenTimer = setInterval(refreshGeneratingBubbleText, 250);
   }
 
-  function updateGeneratingBubbleStatus(statusText) {
-    var el = document.getElementById("generatingBubbleText");
-    if (el) el.textContent = statusText;
+  function updateGeneratingProgress(modelLabel, bytesCount) {
+    if (modelLabel) genCurrentLabel = modelLabel;
+    if (typeof bytesCount === "number") genReceivedBytes = bytesCount;
+    refreshGeneratingBubbleText();
   }
 
   function removeGeneratingBubble() {
@@ -1945,6 +2439,7 @@
 
   function appendUserBubble(text) {
     var list = document.getElementById("chatList");
+    if (!list) return;
     var div = document.createElement("div");
     div.className = "msg user";
     div.textContent = text;
@@ -1970,6 +2465,7 @@
 
   function appendErrorBubble(text) {
     var list = document.getElementById("chatList");
+    if (!list) return;
     var div = document.createElement("div");
     div.className = "msg err";
     div.textContent = KeyVault.mask(text);
@@ -1989,8 +2485,47 @@
     }
   }
 
+  function appendAiTextBubble(modelLabel, elapsedSec, plainText) {
+    var list = document.getElementById("chatList");
+    if (!list) return;
+    var div = document.createElement("div");
+    div.className = "msg ai";
+
+    var meta = document.createElement("div");
+    meta.className = "msg-meta";
+    meta.innerHTML = "<span>" + modelLabel + "</span><span>" + elapsedSec + "с</span>";
+    div.appendChild(meta);
+
+    var body = document.createElement("div");
+    body.className = "msg-plain-text";
+    body.textContent = KeyVault.mask(plainText);
+    div.appendChild(body);
+
+    list.appendChild(div);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function addAiTextMessage(modelLabel, elapsedSec, plainText) {
+    var masked = KeyVault.mask(plainText);
+    appendAiTextBubble(modelLabel, elapsedSec, masked);
+    var chat = getActiveChat();
+    if (chat) {
+      if (!chat.messages) chat.messages = [];
+      chat.messages.push({
+        type: "ai_text",
+        modelLabel: modelLabel,
+        elapsedSec: elapsedSec,
+        text: masked,
+        ts: Date.now()
+      });
+      chat.updatedAt = Date.now();
+      saveChatsToStorage();
+    }
+  }
+
   function appendAiBubble(modelLabel, elapsedSec, changes, isIdenticalWarning) {
     var list = document.getElementById("chatList");
+    if (!list) return;
     var div = document.createElement("div");
     div.className = "msg ai";
 
@@ -2050,13 +2585,17 @@
 
   function loadCodeToWorkspace(html, title) {
     state.currentHtml = html;
-    document.getElementById("codeEditor").value = html;
-    document.getElementById("emptyStage").style.display = "none";
-    document.getElementById("projectStatus").textContent = title || "Проект собран";
-    document.getElementById("modeHint").textContent = "Режим: Правка проекта • Лимит 1 запр. / 5с";
-
+    var editor = document.getElementById("codeEditor");
+    var emptyStage = document.getElementById("emptyStage");
+    var statusEl = document.getElementById("projectStatus");
+    var hintEl = document.getElementById("modeHint");
     var frame = document.getElementById("previewFrame");
-    frame.srcdoc = html;
+
+    if (editor) editor.value = html;
+    if (emptyStage) emptyStage.style.display = "none";
+    if (statusEl) statusEl.textContent = title || "Проект собран";
+    if (hintEl) hintEl.textContent = "Режим: Правка проекта • Лимит 1 запр. / 5с";
+    if (frame) frame.srcdoc = html;
 
     var chat = getActiveChat();
     if (chat) {
@@ -2076,12 +2615,12 @@
         mBtns[i].classList.toggle("active", mBtns[i].getAttribute("data-mtab") === tabName);
       }
       if (tabName === "chat") {
-        pChat.style.display = "flex";
-        pRight.style.display = "none";
+        if (pChat) pChat.style.display = "flex";
+        if (pRight) pRight.style.display = "none";
         return;
       } else {
-        pChat.style.display = "none";
-        pRight.style.display = "flex";
+        if (pChat) pChat.style.display = "none";
+        if (pRight) pRight.style.display = "flex";
       }
     }
 
@@ -2089,12 +2628,17 @@
     for (var j = 0; j < rTabs.length; j++) {
       rTabs[j].classList.toggle("active", rTabs[j].getAttribute("data-tab") === tabName);
     }
-    document.getElementById("viewPreview").classList.toggle("active", tabName === "preview");
-    document.getElementById("viewCode").classList.toggle("active", tabName === "code");
-    document.getElementById("viewApi").classList.toggle("active", tabName === "api");
+    var vPrev = document.getElementById("viewPreview");
+    var vCode = document.getElementById("viewCode");
+    var vApi = document.getElementById("viewApi");
+    if (vPrev) vPrev.classList.toggle("active", tabName === "preview");
+    if (vCode) vCode.classList.toggle("active", tabName === "code");
+    if (vApi) vApi.classList.toggle("active", tabName === "api");
   }
 
-  // 7. Parsing & Duplicate Detection
+  // =========================================================================
+  // 9. SSE STREAMING & GENERATION ENGINE (3 VERIFIED MODELS ONLY)
+  // =========================================================================
   function parseResponse(rawText) {
     var changes = [];
     var cMatch = rawText.match(/\[CHANGES\]([\s\S]*?)\[\/CHANGES\]/i);
@@ -2110,7 +2654,6 @@
     }
 
     var cleaned = rawText.replace(/```html\s*/gi, "").replace(/```\s*/g, "");
-
     var html = "";
     var closeHtmlRe = new RegExp("<" + "\\/html>", "i");
     var docStart = cleaned.search(/<!DOCTYPE html/i);
@@ -2128,7 +2671,7 @@
       }
     }
 
-    return { changes: changes, html: html.trim() };
+    return { changes: changes, html: html.trim(), plainText: cleaned.trim() };
   }
 
   function isSameCode(a, b) {
@@ -2136,36 +2679,11 @@
     return a.replace(/\s+/g, "") === b.replace(/\s+/g, "");
   }
 
-  async function fetchWithTimeout(url, options, timeoutMs) {
-    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timerId = null;
-    if (controller) {
-      options.signal = controller.signal;
-      timerId = setTimeout(function() {
-        controller.abort();
-      }, timeoutMs);
-    }
-    try {
-      return await fetch(url, options);
-    } catch (err) {
-      if (err && err.name === "AbortError") {
-        throw new Error("Превышено время ожидания ответа от Gemini (" + Math.round(timeoutMs / 1000) + "с).");
-      }
-      throw err;
-    } finally {
-      if (timerId) clearTimeout(timerId);
-    }
-  }
-
-  // 8. Gemini API Call with Auto-Fallback on 404/Unavailable Model
-  async function callSingleGeminiModel(modelId, userMessage, forceDiffRetry) {
-    var apiKey = KeyVault.getGeminiKey();
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelId) + ":generateContent";
-
+  function buildRequestPayload(userMessage, forceDiffRetry) {
     var fullPrompt = "";
     if (state.currentHtml) {
-      var trimmedHtml = state.currentHtml.length > 45000
-        ? state.currentHtml.slice(0, 45000) + "\n<!-- ...код сокращён для скорости... -->"
+      var trimmedHtml = state.currentHtml.length > 48000
+        ? state.currentHtml.slice(0, 48000) + "\n<!-- ...код сокращён для скорости... -->"
         : state.currentHtml;
       fullPrompt += "ТЕКУЩИЙ HTML-КОД ПРОЕКТА (внеси в него правки пользователя, не удаляя рабочие системы):\n" + trimmedHtml + "\n\n";
     }
@@ -2177,7 +2695,7 @@
       fullPrompt += "\n\nВАЖНО: В прошлый раз код остался без изменений. Обязательно внеси реальные видимые правки в HTML/CSS/JS и опиши их в блоке [CHANGES].";
     }
 
-    var payload = {
+    return {
       systemInstruction: {
         parts: [{ text: SYSTEM_PROMPT }]
       },
@@ -2190,24 +2708,108 @@
       generationConfig: {
         temperature: forceDiffRetry ? 0.85 : 0.65,
         maxOutputTokens: 16384
-      },
-      safetySettings: [
-        { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
-        { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
-        { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
-        { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
-      ]
+      }
     };
+  }
 
-    var resp = await fetchWithTimeout(url, {
+  async function streamSingleGeminiModel(modelId, userMessage, forceDiffRetry) {
+    var apiKey = KeyVault.getGeminiKey();
+    var payload = buildRequestPayload(userMessage, forceDiffRetry);
+    var modelLabel = getModelLabel(modelId);
+    var streamUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelId) + ":streamGenerateContent?alt=sse";
+
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timerId = controller ? setTimeout(function() { controller.abort(); }, REQUEST_TIMEOUT_MS) : null;
+
+    try {
+      var resp = await fetch(streamUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined
+      });
+
+      if (!resp.ok) {
+        var errBody = await resp.json().catch(function() { return {}; });
+        var errMsg = (errBody && errBody.error && errBody.error.message) ? errBody.error.message : ("HTTP " + resp.status);
+        var errObj = new Error("Gemini (" + modelId + "): " + errMsg);
+        errObj.httpStatus = resp.status;
+        throw errObj;
+      }
+
+      if (!resp.body || typeof resp.body.getReader !== "function") {
+        throw new Error("NO_STREAM_READER");
+      }
+
+      var reader = resp.body.getReader();
+      var decoder = new TextDecoder("utf-8");
+      var buffer = "";
+      var fullText = "";
+
+      while (true) {
+        var chunk = await reader.read();
+        if (chunk.done) break;
+        buffer += decoder.decode(chunk.value, { stream: true });
+
+        var lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line || line.indexOf("data:") !== 0) continue;
+          var jsonStr = line.slice(5).trim();
+          if (!jsonStr || jsonStr === "[DONE]") continue;
+          try {
+            var evt = JSON.parse(jsonStr);
+            if (evt && evt.candidates && evt.candidates[0] && evt.candidates[0].content && evt.candidates[0].content.parts) {
+              var parts = evt.candidates[0].content.parts;
+              for (var p = 0; p < parts.length; p++) {
+                if (parts[p].text) {
+                  fullText += parts[p].text;
+                }
+              }
+              updateGeneratingProgress(modelLabel, fullText.length);
+            }
+          } catch (parseErr) {}
+        }
+      }
+
+      if (!fullText.trim()) {
+        throw new Error("Модель " + modelId + " вернула пустой ответ.");
+      }
+
+      state.modelHealth[modelId] = { status: "ok", text: "Работает • Активна" };
+      renderModelPopoverList();
+      return { text: fullText, usedModel: modelId };
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        var tErr = new Error("Превышено время ожидания от " + modelId + " (" + Math.round(REQUEST_TIMEOUT_MS / 1000) + "с).");
+        tErr.httpStatus = 408;
+        throw tErr;
+      }
+      if (err && err.message === "NO_STREAM_READER") {
+        return await unarySingleGeminiModel(modelId, payload);
+      }
+      throw err;
+    } finally {
+      if (timerId) clearTimeout(timerId);
+    }
+  }
+
+  async function unarySingleGeminiModel(modelId, payload) {
+    var apiKey = KeyVault.getGeminiKey();
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelId) + ":generateContent";
+    var resp = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": apiKey
       },
       body: JSON.stringify(payload)
-    }, REQUEST_TIMEOUT_MS);
-
+    });
     var data = await resp.json().catch(function() { return {}; });
     if (!resp.ok) {
       var errMsg = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + resp.status);
@@ -2215,7 +2817,6 @@
       errObj.httpStatus = resp.status;
       throw errObj;
     }
-
     var text = "";
     if (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) {
       var parts = data.candidates[0].content.parts;
@@ -2223,15 +2824,15 @@
         if (parts[i].text) text += parts[i].text;
       }
     }
-    if (!text) throw new Error("Пустой ответ от модели " + modelId + ".");
+    if (!text.trim()) throw new Error("Пустой ответ от модели " + modelId + ".");
     return { text: text, usedModel: modelId };
   }
 
   async function callGeminiWithFallback(preferredModel, userMessage, forceDiffRetry) {
     var queue = [preferredModel];
-    for (var i = 0; i < FALLBACK_CHAIN.length; i++) {
-      if (queue.indexOf(FALLBACK_CHAIN[i]) === -1) {
-        queue.push(FALLBACK_CHAIN[i]);
+    for (var i = 0; i < VERIFIED_MODELS.length; i++) {
+      if (queue.indexOf(VERIFIED_MODELS[i].id) === -1) {
+        queue.push(VERIFIED_MODELS[i].id);
       }
     }
 
@@ -2240,20 +2841,25 @@
       var candidateModel = queue[j];
       try {
         if (j > 0) {
-          document.getElementById("headerSub").textContent = "Пробую резервную модель " + candidateModel + "...";
-          updateGeneratingBubbleStatus("Генерация... (" + getModelLabel(candidateModel) + ")");
+          var hSub = document.getElementById("headerSub");
+          if (hSub) hSub.textContent = "Переключаюсь на " + getModelLabel(candidateModel) + "...";
+          updateGeneratingProgress(getModelLabel(candidateModel), 0);
         }
-        return await callSingleGeminiModel(candidateModel, userMessage, forceDiffRetry);
+        return await streamSingleGeminiModel(candidateModel, userMessage, forceDiffRetry);
       } catch (err) {
         lastErr = err;
+        state.modelHealth[candidateModel] = { status: "err", text: "Ошибка " + (err.httpStatus || "сети") };
+        renderModelPopoverList();
+
         var msgLow = String(err && err.message || "").toLowerCase();
-        var isModelMissing = err.httpStatus === 404 || msgLow.indexOf("not found") !== -1 || msgLow.indexOf("no longer available") !== -1 || msgLow.indexOf("not supported") !== -1;
-        if (!isModelMissing) {
+        var canSwitch = err.httpStatus === 404 || err.httpStatus === 429 || err.httpStatus === 503 || err.httpStatus === 408 ||
+          msgLow.indexOf("not found") !== -1 || msgLow.indexOf("quota") !== -1 || msgLow.indexOf("overloaded") !== -1;
+        if (!canSwitch) {
           throw err;
         }
       }
     }
-    throw lastErr || new Error("Ни одна из моделей Gemini не ответила.");
+    throw lastErr || new Error("Ни одна из 3 моделей Gemini не ответила.");
   }
 
   async function handleSend() {
@@ -2268,7 +2874,8 @@
 
     if (containsProhibitedContent(text)) {
       input.value = "";
-      document.getElementById("charCount").textContent = "0 / 3000";
+      var cc = document.getElementById("charCount");
+      if (cc) cc.textContent = "0 / 3000";
       setBanned(true, false);
       return;
     }
@@ -2284,29 +2891,37 @@
 
     input.value = "";
     input.style.height = "auto";
-    document.getElementById("charCount").textContent = "0 / 3000";
+    var charEl = document.getElementById("charCount");
+    if (charEl) charEl.textContent = "0 / 3000";
     addUserMessage(text);
     haptic("light");
 
     state.isBusy = true;
     updateCooldownUI();
     var startTs = Date.now();
-    var activeModel = ALLOWED_MODELS.indexOf(state.model) !== -1 ? state.model : DEFAULT_MODEL;
-    document.getElementById("headerSub").textContent = "Генерирую через " + activeModel + "...";
+    var activeModel = isAllowedModelId(state.model) ? state.model : DEFAULT_MODEL;
+    var hSub = document.getElementById("headerSub");
+    if (hSub) hSub.textContent = "Генерирую через " + getModelLabel(activeModel) + "...";
     showGeneratingBubble(getModelLabel(activeModel));
 
     try {
       var res = await callGeminiWithFallback(activeModel, text, false);
       var parsed = parseResponse(res.text);
+      var sec = ((Date.now() - startTs) / 1000).toFixed(1);
+      var modelLabel = getModelLabel(res.usedModel);
 
       if (!parsed.html) {
-        throw new Error("Модель ответила текстом без HTML-кода. Попробуйте уточнить запрос.");
+        removeGeneratingBubble();
+        addAiTextMessage(modelLabel, sec, parsed.plainText || res.text);
+        if (hSub) hSub.textContent = "Ответ получен • " + modelLabel;
+        haptic("success");
+        return;
       }
 
       var identical = false;
       if (state.currentHtml && isSameCode(state.currentHtml, parsed.html)) {
-        document.getElementById("headerSub").textContent = "Повторный проход для применения правок...";
-        updateGeneratingBubbleStatus("Генерация правки...");
+        if (hSub) hSub.textContent = "Повторный проход для применения правок...";
+        updateGeneratingProgress(modelLabel + " (правка)", 0);
         var retryRes = await callGeminiWithFallback(res.usedModel, text, true);
         var retryParsed = parseResponse(retryRes.text);
         if (retryParsed.html) {
@@ -2318,13 +2933,12 @@
       }
 
       removeGeneratingBubble();
-      var sec = ((Date.now() - startTs) / 1000).toFixed(1);
-      var modelLabel = getModelLabel(res.usedModel);
+      sec = ((Date.now() - startTs) / 1000).toFixed(1);
 
       state.history.push("Запрос: " + text + " -> Изменения: " + parsed.changes.join("; "));
       loadCodeToWorkspace(parsed.html, text.slice(0, 34) + (text.length > 34 ? "..." : ""));
       addAiMessage(modelLabel, sec, parsed.changes, identical);
-      document.getElementById("headerSub").textContent = "Готово • " + modelLabel;
+      if (hSub) hSub.textContent = "Готово • " + modelLabel;
       haptic("success");
 
       if (window.innerWidth >= 900) {
@@ -2334,7 +2948,7 @@
       removeGeneratingBubble();
       var msg = err && err.message ? err.message : String(err);
       addErrorMessage(msg);
-      document.getElementById("headerSub").textContent = "Ошибка генерации";
+      if (hSub) hSub.textContent = "Ошибка генерации";
       haptic("error");
     } finally {
       removeGeneratingBubble();
@@ -2343,24 +2957,49 @@
     }
   }
 
-  // 9. Direct + Delegated Event Listeners
-  var sendBtnEl = document.getElementById("sendBtn");
-  if (sendBtnEl) {
-    sendBtnEl.addEventListener("click", function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      handleSend();
-    });
-  }
-
-  document.addEventListener("click", function(e) {
-    var btn = e.target.closest("[data-action]");
-    if (!btn) return;
+  // =========================================================================
+  // 10. BULLETPROOF DELEGATED & DIRECT EVENT LISTENERS
+  // =========================================================================
+  function handleActionClick(btn, e) {
     var action = btn.getAttribute("data-action");
+    if (!action) return;
 
     if (action === "send") {
+      e.preventDefault();
       handleSend();
+    } else if (action === "toggle-model-menu") {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleModelMenu(btn);
+      haptic("light");
+    } else if (action === "close-model-menu") {
+      e.preventDefault();
+      closeModelMenu();
+    } else if (action === "probe-models") {
+      e.preventDefault();
+      e.stopPropagation();
+      probeVerifiedModels(false);
+      haptic("light");
+    } else if (action === "select-model") {
+      e.preventDefault();
+      e.stopPropagation();
+      var m = btn.getAttribute("data-model");
+      if (m && isAllowedModelId(m)) {
+        state.model = m;
+        try { localStorage.setItem("ch_model", m); } catch (ex) {}
+        var activeChat = getActiveChat();
+        if (activeChat) {
+          activeChat.model = m;
+          saveChatsToStorage();
+        }
+        updateModelUI();
+        closeModelMenu();
+        var hSub = document.getElementById("headerSub");
+        if (hSub) hSub.textContent = "Активная модель: " + getModelLabel(m);
+        haptic("light");
+      }
     } else if (action === "new-project") {
+      e.preventDefault();
       createAndActivateNewChat();
       haptic("light");
     } else if (action === "switch-chat") {
@@ -2370,63 +3009,64 @@
         haptic("light");
       }
     } else if (action === "delete-chat") {
+      e.preventDefault();
       e.stopPropagation();
       var delId = btn.getAttribute("data-chat-id");
       if (delId) {
         deleteChatById(delId);
         haptic("light");
       }
-    } else if (action === "select-model") {
-      var m = btn.getAttribute("data-model");
-      if (m && ALLOWED_MODELS.indexOf(m) !== -1) {
-        state.model = m;
-        try { localStorage.setItem("ch_model", m); } catch (ex) {}
-        var activeChat = getActiveChat();
-        if (activeChat) {
-          activeChat.model = m;
-          saveChatsToStorage();
-        }
-        updateModelUI();
-        haptic("light");
-      }
     } else if (action === "preset") {
+      e.preventDefault();
       var pKey = btn.getAttribute("data-preset");
       if (PRESETS[pKey]) {
         var inp = document.getElementById("promptInput");
-        inp.value = PRESETS[pKey];
-        document.getElementById("charCount").textContent = inp.value.length + " / 3000";
-        handleSend();
+        if (inp) {
+          inp.value = PRESETS[pKey];
+          var cc = document.getElementById("charCount");
+          if (cc) cc.textContent = inp.value.length + " / 3000";
+          handleSend();
+        }
       }
     } else if (action === "open-tab") {
+      e.preventDefault();
       switchTab(btn.getAttribute("data-tab"));
       haptic("light");
     } else if (action === "mobile-tab") {
+      e.preventDefault();
       switchTab(btn.getAttribute("data-mtab"));
       haptic("light");
     } else if (action === "vp") {
+      e.preventDefault();
       var vp = btn.getAttribute("data-vp");
       var frame = document.getElementById("previewFrame");
       var vpBtns = document.querySelectorAll(".vp-btn[data-vp]");
       for (var k = 0; k < vpBtns.length; k++) {
         vpBtns[k].classList.toggle("active", vpBtns[k].getAttribute("data-vp") === vp);
       }
-      frame.classList.toggle("mobile", vp === "mobile");
+      if (frame) frame.classList.toggle("mobile", vp === "mobile");
     } else if (action === "reload-preview") {
+      e.preventDefault();
       if (state.currentHtml) {
-        document.getElementById("previewFrame").srcdoc = state.currentHtml;
+        var fr = document.getElementById("previewFrame");
+        if (fr) fr.srcdoc = state.currentHtml;
       }
     } else if (action === "toggle-fs") {
-      document.getElementById("stageWrap").classList.toggle("fullscreen");
+      e.preventDefault();
+      var sw = document.getElementById("stageWrap");
+      if (sw) sw.classList.toggle("fullscreen");
     } else if (action === "apply-code") {
-      var edited = document.getElementById("codeEditor").value;
-      if (edited.trim()) {
-        loadCodeToWorkspace(edited, "Правка вручную");
+      e.preventDefault();
+      var ed = document.getElementById("codeEditor");
+      if (ed && ed.value.trim()) {
+        loadCodeToWorkspace(ed.value, "Правка вручную");
         switchTab("preview");
         haptic("success");
       }
     } else if (action === "copy-code") {
+      e.preventDefault();
       var editor = document.getElementById("codeEditor");
-      var code = editor.value;
+      var code = editor ? editor.value : "";
       if (code) {
         editor.focus();
         editor.select();
@@ -2440,6 +3080,7 @@
         haptic("success");
       }
     } else if (action === "download") {
+      e.preventDefault();
       if (!state.currentHtml) return;
       var blob = new Blob([state.currentHtml], { type: "text/html;charset=utf-8" });
       var a = document.createElement("a");
@@ -2450,108 +3091,138 @@
       document.body.removeChild(a);
       haptic("success");
     } else if (action === "save-key") {
-      var val = document.getElementById("customGeminiKey").value.trim();
+      e.preventDefault();
+      var keyField = document.getElementById("customGeminiKey");
+      var val = keyField ? keyField.value.trim() : "";
       try {
         if (val) localStorage.setItem("ch_custom_gemini", val);
         else localStorage.removeItem("ch_custom_gemini");
       } catch (ex) {}
-      var out = document.getElementById("diagOut");
-      out.style.display = "block";
-      out.textContent = val ? "Личный ключ Gemini сохранён." : "Восстановлен встроенный защищённый ключ.";
+      setDiagMessage(val ? "Личный ключ Gemini сохранён." : "Восстановлен встроенный защищённый ключ.");
       haptic("success");
     } else if (action === "test-api") {
-      var diag = document.getElementById("diagOut");
-      diag.style.display = "block";
-      diag.textContent = "Проверка соединения с Google AI Studio...";
+      e.preventDefault();
+      setDiagMessage("Проверка соединения (" + getModelLabel(state.model) + ")...");
       var t0 = Date.now();
-      fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(state.model) + ":generateContent", {
+      fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(state.model) + ":generateContent", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": KeyVault.getGeminiKey()
         },
         body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: "Ответь одним словом: OK" }] }],
-          generationConfig: { maxOutputTokens: 16 }
+          contents: [{ role: "user", parts: [{ text: "OK" }] }],
+          generationConfig: { maxOutputTokens: 8 }
         })
-      }, 15000).then(async function(r) {
+      }).then(async function(r) {
         var ms = Date.now() - t0;
         var body = await r.json().catch(function() { return {}; });
         var detail = (body && body.error && body.error.message) ? ("\nДетали: " + body.error.message) : "\nОтвет получен успешно!";
-        diag.textContent = "Модель: " + state.model + "\nСтатус HTTP: " + r.status + "\nЗадержка: " + ms + " мс" + detail;
-      }).catch(function(e) {
-        diag.textContent = "Ошибка сети: " + KeyVault.mask(e.message);
+        setDiagMessage("Модель: " + state.model + "\nСтатус HTTP: " + r.status + "\nЗадержка: " + ms + " мс" + detail);
+      }).catch(function(err) {
+        setDiagMessage("Ошибка сети: " + (err && err.message ? err.message : String(err)));
       });
     } else if (action === "list-models") {
-      var diag2 = document.getElementById("diagOut");
-      diag2.style.display = "block";
-      diag2.textContent = "Загружаю список доступных моделей для ключа...";
-      fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(KeyVault.getGeminiKey()), {
-        method: "GET"
-      }, 15000).then(async function(r) {
-        var body = await r.json().catch(function() { return {}; });
-        if (!r.ok) {
-          diag2.textContent = "Ошибка HTTP " + r.status + ": " + (body.error ? body.error.message : "неизвестно");
-          return;
-        }
-        var names = [];
-        if (body && Array.isArray(body.models)) {
-          for (var i = 0; i < body.models.length; i++) {
-            var mObj = body.models[i];
-            if (mObj.supportedGenerationMethods && mObj.supportedGenerationMethods.indexOf("generateContent") !== -1) {
-              names.push(mObj.name.replace("models/", ""));
-            }
-          }
-        }
-        diag2.textContent = names.length ? ("Доступные модели:\n" + names.join("\n")) : "Список моделей пуст.";
-      }).catch(function(e) {
-        diag2.textContent = "Ошибка сети: " + KeyVault.mask(e.message);
-      });
-    } else if (action === "save-unban-key") {
-      var uk = document.getElementById("unbanKeyInput").value.trim();
-      if (uk) {
-        state.unbanKey = uk;
-        try { localStorage.setItem("ch_unban_key", uk); } catch (ex) {}
-        var d2 = document.getElementById("diagOut");
-        d2.style.display = "block";
-        d2.textContent = "Новый ключ разблокировки сохранён.";
-        haptic("success");
-      }
+      e.preventDefault();
+      probeVerifiedModels(true);
     } else if (action === "test-ban") {
+      e.preventDefault();
       setBanned(true, false);
     } else if (action === "unlock-ban") {
-      var entered = document.getElementById("unlockCodeInput").value.trim();
-      if (entered === state.unbanKey) {
+      e.preventDefault();
+      var uInput = document.getElementById("unlockCodeInput");
+      var entered = uInput ? uInput.value.trim() : "";
+      if (KeyVault.verifyUnbanKey(entered)) {
         setBanned(false, false);
         haptic("success");
       } else {
-        document.getElementById("banErrText").textContent = "Неверный ключ разблокировки.";
+        var errText = document.getElementById("banErrText");
+        if (errText) errText.textContent = "Неверный ключ доступа.";
         haptic("error");
       }
     }
-  });
-
-  var promptEl = document.getElementById("promptInput");
-  if (promptEl) {
-    promptEl.addEventListener("input", function() {
-      this.style.height = "auto";
-      this.style.height = Math.min(this.scrollHeight, 110) + "px";
-      document.getElementById("charCount").textContent = this.value.length + " / 3000";
-    });
-
-    promptEl.addEventListener("keydown", function(e) {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        handleSend();
-      }
-    });
   }
 
-  // Boot
-  initPersistentChats();
-  updateModelUI();
-  updateCooldownUI();
-  checkInitialBanAndBotParam();
+  document.addEventListener("click", function(e) {
+    try {
+      var target = e.target;
+      var btn = target && target.closest ? target.closest("[data-action]") : null;
+      if (btn) {
+        handleActionClick(btn, e);
+      }
+    } catch (err) {}
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") closeModelMenu();
+  });
+
+  window.addEventListener("resize", function() {
+    closeModelMenu();
+    if (window.innerWidth >= 900) {
+      var pChat = document.getElementById("paneChat");
+      var pRight = document.getElementById("paneRight");
+      if (pChat) pChat.style.display = "flex";
+      if (pRight) pRight.style.display = "flex";
+    }
+  });
+
+  // Direct bindings on primary controls + textarea handlers
+  try {
+    var directSend = document.getElementById("sendBtn");
+    if (directSend) {
+      directSend.onclick = function(e) {
+        if (e) e.preventDefault();
+        handleSend();
+      };
+    }
+
+    var directHeaderModel = document.getElementById("headerModelBtn");
+    if (directHeaderModel) {
+      directHeaderModel.onclick = function(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        toggleModelMenu(directHeaderModel);
+      };
+    }
+
+    var directComposerModel = document.getElementById("composerModelBtn");
+    if (directComposerModel) {
+      directComposerModel.onclick = function(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        toggleModelMenu(directComposerModel);
+      };
+    }
+
+    var promptEl = document.getElementById("promptInput");
+    if (promptEl) {
+      promptEl.addEventListener("input", function() {
+        this.style.height = "auto";
+        this.style.height = Math.min(this.scrollHeight, 110) + "px";
+        var cc = document.getElementById("charCount");
+        if (cc) cc.textContent = this.value.length + " / 3000";
+      });
+
+      promptEl.addEventListener("keydown", function(e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleSend();
+        }
+      });
+    }
+  } catch (e) {}
+
+  // =========================================================================
+  // 11. BOOT SEQUENCE
+  // =========================================================================
+  try {
+    initPersistentChats();
+    updateModelUI();
+    updateCooldownUI();
+    checkInitialBanAndBotParam();
+    setTimeout(function() {
+      probeVerifiedModels(false);
+    }, 350);
+  } catch (e) {}
 })();
 </script>
 </body>
