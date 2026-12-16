@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -186,7 +187,7 @@
     background: #1e1e24;
   }
 
-  /* Top Chat Tabs Bar bound to Telegram ID */
+  /* Top Chat Tabs Bar */
   .chat-tabs-bar {
     height: 40px;
     background: #0d0d10;
@@ -410,6 +411,35 @@
     width: 100%;
   }
 
+  .msg.generating {
+    align-self: flex-start;
+    background: var(--panel);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    border-bottom-left-radius: 3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #93c5fd;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.1);
+  }
+
+  @keyframes spinPulse {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .gen-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(96, 165, 250, 0.25);
+    border-top-color: #60a5fa;
+    border-radius: 50%;
+    animation: spinPulse 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+
   .msg.err {
     align-self: flex-start;
     background: rgba(239, 68, 68, 0.1);
@@ -501,6 +531,12 @@
     display: flex;
     gap: 6px;
     margin-bottom: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .model-bar::-webkit-scrollbar {
+    display: none;
   }
 
   .model-pill {
@@ -513,6 +549,8 @@
     border: 1px solid var(--border);
     font-size: 11.5px;
     color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.15s;
   }
 
@@ -824,6 +862,8 @@
     border-radius: 7px;
     padding: 8px 10px;
     display: none;
+    max-height: 220px;
+    overflow-y: auto;
   }
 
   /* Mobile Bottom Nav */
@@ -1002,7 +1042,7 @@
       <div class="brand-info">
         <div class="brand-title-row">
           <span class="brand-title">Coder Hub</span>
-          <span class="model-badge" id="headerModelBadge">Gemini 3.8 Flash</span>
+          <span class="model-badge" id="headerModelBadge">Gemini 3.5 Flash Lite</span>
         </div>
         <div class="brand-sub" id="headerSub">Google AI Studio • Готов к работе</div>
       </div>
@@ -1013,7 +1053,7 @@
     </div>
   </header>
 
-  <!-- Top Persistent Chat Tabs Bar (Bound to Telegram ID) -->
+  <!-- Top Persistent Chat Tabs Bar -->
   <div class="chat-tabs-bar" id="chatTabsBar">
     <span class="tg-id-pill" id="tgIdBadge">Локально</span>
     <div class="chat-tabs-list" id="chatTabsList"></div>
@@ -1047,12 +1087,15 @@
           <button type="button" class="preset-chip" data-action="preset" data-preset="rally">Ретро-гонки вид сверху</button>
         </div>
 
-        <div class="model-bar">
-          <button type="button" class="model-pill active" data-action="select-model" data-model="gemini-3.8-flash">
+        <div class="model-bar" id="modelBar">
+          <button type="button" class="model-pill active" data-action="select-model" data-model="gemini-3.5-flash-lite">
+            <span class="dot"></span>Gemini 3.5 Flash Lite
+          </button>
+          <button type="button" class="model-pill" data-action="select-model" data-model="gemini-3.8-flash">
             <span class="dot"></span>Gemini 3.8 Flash
           </button>
-          <button type="button" class="model-pill" data-action="select-model" data-model="gemini-2.5-flash">
-            <span class="dot"></span>Gemini 2.5 Flash
+          <button type="button" class="model-pill" data-action="select-model" data-model="gemini-4-neon">
+            <span class="dot"></span>Gemini 4 Neon
           </button>
         </div>
 
@@ -1095,7 +1138,7 @@
           <iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock"></iframe>
           <div class="empty-stage" id="emptyStage">
             <h3>Coder Hub — Холст готов</h3>
-            <p>Выберите модель внизу (Gemini 3.8 Flash или Gemini 2.5 Flash) и опишите игру или приложение.</p>
+            <p>Выберите модель внизу (Gemini 3.5 Flash Lite, 3.8 Flash или 4 Neon) и опишите игру или приложение.</p>
           </div>
         </div>
       </div>
@@ -1117,13 +1160,14 @@
         <div class="settings-scroll">
           <div class="card">
             <h4>Канал генерации: Google AI Studio</h4>
-            <p>Активен защищённый встроенный ключ (скрыт из интерфейса и исходного кода). Поддерживаются модели Gemini 3.8 Flash и Gemini 2.5 Flash.</p>
+            <p>Поддерживаются актуальные модели: <code>gemini-3.5-flash-lite</code>, <code>gemini-3.8-flash</code> и <code>gemini-4-neon</code>. Если встроенный ключ исчерпал лимит, вставьте свой ключ из Google AI Studio (<code>AIza...</code>).</p>
             <div class="field-row">
-              <input type="password" id="customGeminiKey" class="text-field" placeholder="Свой ключ Gemini (необязательно)">
+              <input type="password" id="customGeminiKey" class="text-field" placeholder="Свой ключ Gemini (AIza...)">
               <button type="button" class="btn-small" data-action="save-key">Сохранить</button>
             </div>
-            <div style="margin-top:10px;">
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn-small primary" data-action="test-api">Проверить соединение API</button>
+              <button type="button" class="btn-small" data-action="list-models">Загрузить доступные модели</button>
             </div>
             <div class="diag-out" id="diagOut"></div>
           </div>
@@ -1179,6 +1223,22 @@
 (function() {
   "use strict";
 
+  // Active Google AI Studio Models (2026) — deprecated 2.5 models completely removed
+  var ALLOWED_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-neon"];
+  var FALLBACK_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-neon"];
+  var DEFAULT_MODEL = "gemini-3.5-flash-lite";
+  var REQUEST_TIMEOUT_MS = 55000;
+
+  var MODEL_LABELS = {
+    "gemini-3.5-flash-lite": "Gemini 3.5 Flash Lite",
+    "gemini-3.8-flash": "Gemini 3.8 Flash",
+    "gemini-4-neon": "Gemini 4 Neon"
+  };
+
+  function getModelLabel(modelId) {
+    return MODEL_LABELS[modelId] || modelId;
+  }
+
   // 1. Safe Telegram WebApp Initialization
   var tg = null;
   try {
@@ -1220,7 +1280,7 @@
         var s = String(str || "");
         var k = decode(_g);
         if (k) s = s.split(k).join("[HIDDEN_KEY]");
-        return s.replace(/AQ\.[A-Za-z0-9_\-]{10,}/g, "[HIDDEN_KEY]");
+        return s.replace(/AIza[A-Za-z0-9_\-]{10,}/g, "[HIDDEN_KEY]").replace(/AQ\.[A-Za-z0-9_\-]{10,}/g, "[HIDDEN_KEY]");
       }
     };
   })();
@@ -1244,7 +1304,7 @@
     rally: "Создай ретро-гонки с видом сверху в стиле дневного ралли: асфальтовая трасса с песчаными обочинами, дым из-под колёс, управляемый дрифт, соперники с ИИ, таймер круга, удобные тач-кнопки газ/тормоз/поворот и процедурный звук двигателя."
   };
 
-  // 4. Dual Telegram ID Resolution (initDataUnsafe + URL hash/search tgWebAppData)
+  // 4. Dual Telegram ID Resolution
   function extractUserFromRawData(rawInitData) {
     if (!rawInitData) return null;
     try {
@@ -1261,14 +1321,12 @@
   function resolveTelegramIdentity() {
     var userObj = null;
 
-    // Source A: Telegram.WebApp.initDataUnsafe
     try {
       if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
         userObj = tg.initDataUnsafe.user;
       }
     } catch (e) {}
 
-    // Source B: Telegram.WebApp.initData string
     if (!userObj) {
       try {
         if (tg && tg.initData) {
@@ -1277,7 +1335,6 @@
       } catch (e) {}
     }
 
-    // Source C: URL hash (#tgWebAppData=...) & URL search (?tgWebAppData=...)
     if (!userObj) {
       try {
         var hashRaw = (window.location.hash || "").replace(/^#/, "");
@@ -1327,7 +1384,7 @@
   var CLOUD_ACTIVE_KEY = "ch_act_" + tgIdentity.id;
 
   var state = {
-    model: "gemini-3.8-flash",
+    model: DEFAULT_MODEL,
     chats: [],
     activeChatId: "",
     currentHtml: "",
@@ -1339,7 +1396,7 @@
 
   try {
     var savedModel = localStorage.getItem("ch_model");
-    if (savedModel === "gemini-3.8-flash" || savedModel === "gemini-2.5-flash") state.model = savedModel;
+    if (ALLOWED_MODELS.indexOf(savedModel) !== -1) state.model = savedModel;
     var savedLast = parseInt(localStorage.getItem("ch_last_req") || "0", 10);
     if (!isNaN(savedLast) && savedLast <= Date.now()) state.lastRequestTime = savedLast;
     var savedUnban = localStorage.getItem("ch_unban_key");
@@ -1356,7 +1413,7 @@
       messages: [],
       currentHtml: "",
       history: [],
-      model: modelId || state.model || "gemini-3.8-flash"
+      model: ALLOWED_MODELS.indexOf(modelId) !== -1 ? modelId : (state.model || DEFAULT_MODEL)
     };
   }
 
@@ -1374,7 +1431,7 @@
     } catch (e) {}
 
     try {
-      if (tg && tg.CloudStorage) {
+      if (tg && tg.CloudStorage && typeof tg.CloudStorage.setItem === "function") {
         var compactMeta = [];
         for (var i = 0; i < state.chats.length; i++) {
           var c = state.chats[i];
@@ -1384,8 +1441,8 @@
             createdAt: c.createdAt,
             updatedAt: c.updatedAt,
             model: c.model,
-            messages: (c.messages || []).slice(-12),
-            history: (c.history || []).slice(-6)
+            messages: (c.messages || []).slice(-10),
+            history: (c.history || []).slice(-5)
           });
         }
         var metaStr = JSON.stringify(compactMeta);
@@ -1398,8 +1455,8 @@
             id: active.id,
             title: active.title,
             model: active.model,
-            messages: (active.messages || []).slice(-10),
-            history: (active.history || []).slice(-5)
+            messages: (active.messages || []).slice(-8),
+            history: (active.history || []).slice(-4)
           });
           if (actSnap.length <= 4000) {
             tg.CloudStorage.setItem(CLOUD_ACTIVE_KEY, actSnap);
@@ -1477,8 +1534,10 @@
     state.activeChatId = target.id;
     state.currentHtml = target.currentHtml || "";
     state.history = Array.isArray(target.history) ? target.history.slice() : [];
-    if (target.model === "gemini-3.8-flash" || target.model === "gemini-2.5-flash") {
+    if (ALLOWED_MODELS.indexOf(target.model) !== -1) {
       state.model = target.model;
+    } else {
+      state.model = DEFAULT_MODEL;
     }
 
     updateModelUI();
@@ -1573,7 +1632,7 @@
     }
 
     try {
-      if (tg && tg.CloudStorage) {
+      if (tg && tg.CloudStorage && typeof tg.CloudStorage.getItems === "function") {
         tg.CloudStorage.getItems([CLOUD_META_KEY, CLOUD_ACTIVE_KEY], function(err, vals) {
           if (err || !vals) return;
           var cloudRaw = vals[CLOUD_META_KEY];
@@ -1648,7 +1707,7 @@
       localStorage.removeItem("ch_last_req");
     } catch (e) {}
     try {
-      if (tg && tg.CloudStorage) {
+      if (tg && tg.CloudStorage && typeof tg.CloudStorage.removeItem === "function") {
         tg.CloudStorage.removeItem(CLOUD_META_KEY);
         tg.CloudStorage.removeItem(CLOUD_ACTIVE_KEY);
       }
@@ -1705,7 +1764,7 @@
       }
     } catch (e) {}
     try {
-      if (tg && tg.CloudStorage) {
+      if (tg && tg.CloudStorage && typeof tg.CloudStorage.setItem === "function") {
         tg.CloudStorage.setItem(BAN_FLAG_KEY, flag ? "1" : "0");
       }
     } catch (e) {}
@@ -1785,7 +1844,7 @@
     }
 
     try {
-      if (tg && tg.CloudStorage) {
+      if (tg && tg.CloudStorage && typeof tg.CloudStorage.getItem === "function") {
         tg.CloudStorage.getItem(BAN_FLAG_KEY, function(err, val) {
           if (!err && val === "1") renderBanState(true, true);
         });
@@ -1795,7 +1854,7 @@
 
   // 6. UI Helpers
   function updateModelUI() {
-    var label = state.model === "gemini-3.8-flash" ? "Gemini 3.8 Flash" : "Gemini 2.5 Flash";
+    var label = getModelLabel(state.model);
     var badge = document.getElementById("headerModelBadge");
     if (badge) badge.textContent = label;
     var pills = document.querySelectorAll(".model-pill");
@@ -1835,7 +1894,54 @@
     }
   }
 
-  setInterval(updateCooldownUI, 200);
+  setInterval(updateCooldownUI, 250);
+
+  // In-chat "Генерация..." bubble management
+  var activeGenTimer = null;
+
+  function showGeneratingBubble(modelLabel) {
+    removeGeneratingBubble();
+    var list = document.getElementById("chatList");
+    if (!list) return;
+    var div = document.createElement("div");
+    div.className = "msg generating";
+    div.id = "generatingBubble";
+
+    var spinner = document.createElement("div");
+    spinner.className = "gen-spinner";
+    div.appendChild(spinner);
+
+    var textSpan = document.createElement("span");
+    textSpan.id = "generatingBubbleText";
+    textSpan.textContent = "Генерация... (" + modelLabel + ", 0с)";
+    div.appendChild(textSpan);
+
+    list.appendChild(div);
+    list.scrollTop = list.scrollHeight;
+
+    var t0 = Date.now();
+    activeGenTimer = setInterval(function() {
+      var el = document.getElementById("generatingBubbleText");
+      if (el) {
+        var sec = Math.floor((Date.now() - t0) / 1000);
+        el.textContent = "Генерация... (" + modelLabel + ", " + sec + "с)";
+      }
+    }, 500);
+  }
+
+  function updateGeneratingBubbleStatus(statusText) {
+    var el = document.getElementById("generatingBubbleText");
+    if (el) el.textContent = statusText;
+  }
+
+  function removeGeneratingBubble() {
+    if (activeGenTimer) {
+      clearInterval(activeGenTimer);
+      activeGenTimer = null;
+    }
+    var existing = document.getElementById("generatingBubble");
+    if (existing) existing.remove();
+  }
 
   function appendUserBubble(text) {
     var list = document.getElementById("chatList");
@@ -1936,7 +2042,7 @@
         isIdenticalWarning: Boolean(isIdenticalWarning),
         ts: Date.now()
       });
-      chat.history = state.history.slice();
+      chat.history = state.history.slice(-6);
       chat.updatedAt = Date.now();
       saveChatsToStorage();
     }
@@ -1955,7 +2061,7 @@
     var chat = getActiveChat();
     if (chat) {
       chat.currentHtml = html;
-      chat.history = state.history.slice();
+      chat.history = state.history.slice(-6);
       chat.updatedAt = Date.now();
       saveChatsToStorage();
     }
@@ -1988,7 +2094,7 @@
     document.getElementById("viewApi").classList.toggle("active", tabName === "api");
   }
 
-  // 7. Parsing & Duplicate Detection (Safe tag matching without literal closing tags)
+  // 7. Parsing & Duplicate Detection
   function parseResponse(rawText) {
     var changes = [];
     var cMatch = rawText.match(/\[CHANGES\]([\s\S]*?)\[\/CHANGES\]/i);
@@ -2003,17 +2109,19 @@
       changes.push("Сгенерирована актуальная HTML5-сборка по вашему запросу.");
     }
 
+    var cleaned = rawText.replace(/```html\s*/gi, "").replace(/```\s*/g, "");
+
     var html = "";
     var closeHtmlRe = new RegExp("<" + "\\/html>", "i");
-    var docStart = rawText.search(/<!DOCTYPE html/i);
+    var docStart = cleaned.search(/<!DOCTYPE html/i);
     if (docStart !== -1) {
-      var subDoc = rawText.slice(docStart);
+      var subDoc = cleaned.slice(docStart);
       var endDocMatch = subDoc.match(closeHtmlRe);
       html = endDocMatch ? subDoc.slice(0, endDocMatch.index + 7) : subDoc;
     } else {
-      var htmlStart = rawText.search(/<html/i);
+      var htmlStart = cleaned.search(/<html/i);
       if (htmlStart !== -1) {
-        var subHtml = rawText.slice(htmlStart);
+        var subHtml = cleaned.slice(htmlStart);
         var endHtmlMatch = subHtml.match(closeHtmlRe);
         var inner = endHtmlMatch ? subHtml.slice(0, endHtmlMatch.index + 7) : subHtml;
         html = "<!DOCTYPE html>\n" + inner;
@@ -2025,22 +2133,44 @@
 
   function isSameCode(a, b) {
     if (!a || !b) return false;
-    var normA = a.replace(/\s+/g, "");
-    var normB = b.replace(/\s+/g, "");
-    return normA === normB;
+    return a.replace(/\s+/g, "") === b.replace(/\s+/g, "");
   }
 
-  // 8. Gemini API Call
-  async function callGemini(modelId, userMessage, forceDiffRetry) {
+  async function fetchWithTimeout(url, options, timeoutMs) {
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timerId = null;
+    if (controller) {
+      options.signal = controller.signal;
+      timerId = setTimeout(function() {
+        controller.abort();
+      }, timeoutMs);
+    }
+    try {
+      return await fetch(url, options);
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("Превышено время ожидания ответа от Gemini (" + Math.round(timeoutMs / 1000) + "с).");
+      }
+      throw err;
+    } finally {
+      if (timerId) clearTimeout(timerId);
+    }
+  }
+
+  // 8. Gemini API Call with Auto-Fallback on 404/Unavailable Model
+  async function callSingleGeminiModel(modelId, userMessage, forceDiffRetry) {
     var apiKey = KeyVault.getGeminiKey();
     var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelId) + ":generateContent";
 
     var fullPrompt = "";
     if (state.currentHtml) {
-      fullPrompt += "ТЕКУЩИЙ HTML-КОД ПРОЕКТА (внеси в него правки пользователя, не удаляя рабочие системы):\n" + state.currentHtml + "\n\n";
+      var trimmedHtml = state.currentHtml.length > 45000
+        ? state.currentHtml.slice(0, 45000) + "\n<!-- ...код сокращён для скорости... -->"
+        : state.currentHtml;
+      fullPrompt += "ТЕКУЩИЙ HTML-КОД ПРОЕКТА (внеси в него правки пользователя, не удаляя рабочие системы):\n" + trimmedHtml + "\n\n";
     }
     if (state.history.length > 0) {
-      fullPrompt += "ИСТОРИЯ ПОСЛЕДНИХ ЗАПРОСОВ И ИЗМЕНЕНИЙ:\n" + state.history.slice(-4).join("\n") + "\n\n";
+      fullPrompt += "ИСТОРИЯ ПОСЛЕДНИХ ЗАПРОСОВ И ИЗМЕНЕНИЙ:\n" + state.history.slice(-3).join("\n") + "\n\n";
     }
     fullPrompt += "ЗАПРОС ПОЛЬЗОВАТЕЛЯ: " + userMessage;
     if (forceDiffRetry) {
@@ -2059,7 +2189,7 @@
       ],
       generationConfig: {
         temperature: forceDiffRetry ? 0.85 : 0.65,
-        maxOutputTokens: 65536
+        maxOutputTokens: 16384
       },
       safetySettings: [
         { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
@@ -2069,19 +2199,21 @@
       ]
     };
 
-    var resp = await fetch(url, {
+    var resp = await fetchWithTimeout(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": apiKey
       },
       body: JSON.stringify(payload)
-    });
+    }, REQUEST_TIMEOUT_MS);
 
     var data = await resp.json().catch(function() { return {}; });
     if (!resp.ok) {
       var errMsg = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + resp.status);
-      throw new Error("Gemini (" + modelId + "): " + errMsg);
+      var errObj = new Error("Gemini (" + modelId + "): " + errMsg);
+      errObj.httpStatus = resp.status;
+      throw errObj;
     }
 
     var text = "";
@@ -2091,8 +2223,37 @@
         if (parts[i].text) text += parts[i].text;
       }
     }
-    if (!text) throw new Error("Пустой ответ от модели Gemini.");
-    return text;
+    if (!text) throw new Error("Пустой ответ от модели " + modelId + ".");
+    return { text: text, usedModel: modelId };
+  }
+
+  async function callGeminiWithFallback(preferredModel, userMessage, forceDiffRetry) {
+    var queue = [preferredModel];
+    for (var i = 0; i < FALLBACK_CHAIN.length; i++) {
+      if (queue.indexOf(FALLBACK_CHAIN[i]) === -1) {
+        queue.push(FALLBACK_CHAIN[i]);
+      }
+    }
+
+    var lastErr = null;
+    for (var j = 0; j < queue.length; j++) {
+      var candidateModel = queue[j];
+      try {
+        if (j > 0) {
+          document.getElementById("headerSub").textContent = "Пробую резервную модель " + candidateModel + "...";
+          updateGeneratingBubbleStatus("Генерация... (" + getModelLabel(candidateModel) + ")");
+        }
+        return await callSingleGeminiModel(candidateModel, userMessage, forceDiffRetry);
+      } catch (err) {
+        lastErr = err;
+        var msgLow = String(err && err.message || "").toLowerCase();
+        var isModelMissing = err.httpStatus === 404 || msgLow.indexOf("not found") !== -1 || msgLow.indexOf("no longer available") !== -1 || msgLow.indexOf("not supported") !== -1;
+        if (!isModelMissing) {
+          throw err;
+        }
+      }
+    }
+    throw lastErr || new Error("Ни одна из моделей Gemini не ответила.");
   }
 
   async function handleSend() {
@@ -2105,7 +2266,6 @@
       return;
     }
 
-    // Check NSFW / 18+ Ban
     if (containsProhibitedContent(text)) {
       input.value = "";
       document.getElementById("charCount").textContent = "0 / 3000";
@@ -2113,7 +2273,6 @@
       return;
     }
 
-    // Check 5s Cooldown
     var now = Date.now();
     if (now - state.lastRequestTime < 5000) {
       haptic("error");
@@ -2132,22 +2291,24 @@
     state.isBusy = true;
     updateCooldownUI();
     var startTs = Date.now();
-    var activeModel = state.model;
+    var activeModel = ALLOWED_MODELS.indexOf(state.model) !== -1 ? state.model : DEFAULT_MODEL;
     document.getElementById("headerSub").textContent = "Генерирую через " + activeModel + "...";
+    showGeneratingBubble(getModelLabel(activeModel));
 
     try {
-      var raw = await callGemini(activeModel, text, false);
-      var parsed = parseResponse(raw);
+      var res = await callGeminiWithFallback(activeModel, text, false);
+      var parsed = parseResponse(res.text);
 
       if (!parsed.html) {
-        throw new Error("Модель не вернула HTML-документ. Попробуйте уточнить запрос.");
+        throw new Error("Модель ответила текстом без HTML-кода. Попробуйте уточнить запрос.");
       }
 
       var identical = false;
       if (state.currentHtml && isSameCode(state.currentHtml, parsed.html)) {
         document.getElementById("headerSub").textContent = "Повторный проход для применения правок...";
-        var retryRaw = await callGemini(activeModel, text, true);
-        var retryParsed = parseResponse(retryRaw);
+        updateGeneratingBubbleStatus("Генерация правки...");
+        var retryRes = await callGeminiWithFallback(res.usedModel, text, true);
+        var retryParsed = parseResponse(retryRes.text);
         if (retryParsed.html) {
           parsed = retryParsed;
         }
@@ -2156,8 +2317,9 @@
         }
       }
 
+      removeGeneratingBubble();
       var sec = ((Date.now() - startTs) / 1000).toFixed(1);
-      var modelLabel = activeModel === "gemini-3.8-flash" ? "Gemini 3.8 Flash" : "Gemini 2.5 Flash";
+      var modelLabel = getModelLabel(res.usedModel);
 
       state.history.push("Запрос: " + text + " -> Изменения: " + parsed.changes.join("; "));
       loadCodeToWorkspace(parsed.html, text.slice(0, 34) + (text.length > 34 ? "..." : ""));
@@ -2169,31 +2331,13 @@
         switchTab("preview");
       }
     } catch (err) {
+      removeGeneratingBubble();
       var msg = err && err.message ? err.message : String(err);
-      if (activeModel === "gemini-3.8-flash") {
-        try {
-          document.getElementById("headerSub").textContent = "Авто-переключение на Gemini 2.5 Flash...";
-          var fbRaw = await callGemini("gemini-2.5-flash", text, false);
-          var fbParsed = parseResponse(fbRaw);
-          if (fbParsed.html) {
-            var fbSec = ((Date.now() - startTs) / 1000).toFixed(1);
-            state.history.push("Запрос: " + text + " -> Изменения: " + fbParsed.changes.join("; "));
-            loadCodeToWorkspace(fbParsed.html, text.slice(0, 34) + (text.length > 34 ? "..." : ""));
-            addAiMessage("Gemini 2.5 Flash (резерв)", fbSec, fbParsed.changes, false);
-            document.getElementById("headerSub").textContent = "Готово • Gemini 2.5 Flash";
-            haptic("success");
-            state.isBusy = false;
-            updateCooldownUI();
-            return;
-          }
-        } catch (fbErr) {
-          msg = fbErr && fbErr.message ? fbErr.message : msg;
-        }
-      }
       addErrorMessage(msg);
       document.getElementById("headerSub").textContent = "Ошибка генерации";
       haptic("error");
     } finally {
+      removeGeneratingBubble();
       state.isBusy = false;
       updateCooldownUI();
     }
@@ -2234,7 +2378,7 @@
       }
     } else if (action === "select-model") {
       var m = btn.getAttribute("data-model");
-      if (m) {
+      if (m && ALLOWED_MODELS.indexOf(m) !== -1) {
         state.model = m;
         try { localStorage.setItem("ch_model", m); } catch (ex) {}
         var activeChat = getActiveChat();
@@ -2320,7 +2464,7 @@
       diag.style.display = "block";
       diag.textContent = "Проверка соединения с Google AI Studio...";
       var t0 = Date.now();
-      fetch("https://generativelanguage.googleapis.com/v1beta/models/" + state.model + ":generateContent", {
+      fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(state.model) + ":generateContent", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -2328,13 +2472,40 @@
         },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: "Ответь одним словом: OK" }] }],
-          generationConfig: { maxOutputTokens: 10 }
+          generationConfig: { maxOutputTokens: 16 }
         })
-      }).then(function(r) {
+      }, 15000).then(async function(r) {
         var ms = Date.now() - t0;
-        diag.textContent = "Модель: " + state.model + "\nСтатус HTTP: " + r.status + "\nЗадержка: " + ms + " мс";
+        var body = await r.json().catch(function() { return {}; });
+        var detail = (body && body.error && body.error.message) ? ("\nДетали: " + body.error.message) : "\nОтвет получен успешно!";
+        diag.textContent = "Модель: " + state.model + "\nСтатус HTTP: " + r.status + "\nЗадержка: " + ms + " мс" + detail;
       }).catch(function(e) {
         diag.textContent = "Ошибка сети: " + KeyVault.mask(e.message);
+      });
+    } else if (action === "list-models") {
+      var diag2 = document.getElementById("diagOut");
+      diag2.style.display = "block";
+      diag2.textContent = "Загружаю список доступных моделей для ключа...";
+      fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(KeyVault.getGeminiKey()), {
+        method: "GET"
+      }, 15000).then(async function(r) {
+        var body = await r.json().catch(function() { return {}; });
+        if (!r.ok) {
+          diag2.textContent = "Ошибка HTTP " + r.status + ": " + (body.error ? body.error.message : "неизвестно");
+          return;
+        }
+        var names = [];
+        if (body && Array.isArray(body.models)) {
+          for (var i = 0; i < body.models.length; i++) {
+            var mObj = body.models[i];
+            if (mObj.supportedGenerationMethods && mObj.supportedGenerationMethods.indexOf("generateContent") !== -1) {
+              names.push(mObj.name.replace("models/", ""));
+            }
+          }
+        }
+        diag2.textContent = names.length ? ("Доступные модели:\n" + names.join("\n")) : "Список моделей пуст.";
+      }).catch(function(e) {
+        diag2.textContent = "Ошибка сети: " + KeyVault.mask(e.message);
       });
     } else if (action === "save-unban-key") {
       var uk = document.getElementById("unbanKeyInput").value.trim();
@@ -2385,3 +2556,4 @@
 </script>
 </body>
 </html>
+```
